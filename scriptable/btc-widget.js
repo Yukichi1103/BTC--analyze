@@ -1,6 +1,7 @@
-// Set the published HTTPS dashboard URL in the widget parameter.
+// The widget parameter can override the published dashboard URL.
+const defaultDashboard = "https://yukichi1103.github.io/BTC--analyze/";
 const dashboard = typeof args.widgetParameter === "string" && /^https:\/\//.test(args.widgetParameter)
-  ? args.widgetParameter.replace(/\/*$/, "/") : null;
+  ? args.widgetParameter.replace(/\/*$/, "/") : defaultDashboard;
 const api = "https://public.bitbank.cc/btc_jpy";
 async function get(url) {
   if (!url) return null;

@@ -41,6 +41,7 @@ jobs:
         env:
           STATIC_EXPORT: '1'
           NEXT_PUBLIC_BASE_PATH: /BTC--analyze
+      - run: cp scriptable/btc-widget.js out/btc-widget.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
