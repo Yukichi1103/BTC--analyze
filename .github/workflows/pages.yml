@@ -1,0 +1,70 @@
+name: Update and deploy BTC Analyzer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 1 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: btc-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install httpx==0.28.1 -r backend/requirements-models.txt
+      - run: python -m unittest discover -s backend -p 'test_*.py'
+      - run: python backend/research.py
+      - run: python backend/compare.py
+      - run: node scripts/validate-scores.mts
+      - run: python backend/feeds.py
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_DAILY_DROP: ${{ vars.DISCORD_DAILY_DROP }}
+          DISCORD_PRICE_LEVEL: ${{ vars.DISCORD_PRICE_LEVEL }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          STATIC_EXPORT: '1'
+          NEXT_PUBLIC_BASE_PATH: /BTC--analyze
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - name: Persist observed data and issued forecasts
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/research.json public/model-comparison.json public/score-validation.json
+          for file in public/news.json backend/alert-state.json; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Update public market research"
+            git push
+          fi
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

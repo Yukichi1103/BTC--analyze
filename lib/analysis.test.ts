@@ -1,0 +1,2 @@
+import{describe,it,expect}from"vitest";import{rsi,sma,analyze}from"./analysis";
+describe("indicators",()=>{it("calculates sma",()=>expect(sma([1,2,3,4],2)).toBe(3.5));it("RSI reaches 100 for rising prices",()=>expect(rsi(Array.from({length:20},(_,i)=>i+1))).toBe(100));it("scores are bounded",()=>{const c=Array.from({length:30},(_,i)=>({time:i,open:100-i,high:101-i,low:98-i,close:99-i,volume:10}));const a=analyze(c,200);expect(a.bottom).toBeGreaterThanOrEqual(0);expect(a.bottom).toBeLessThanOrEqual(100)})});

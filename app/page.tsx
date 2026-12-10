@@ -1,0 +1,21 @@
+"use client";
+import Research, { useResearch } from "@/components/Research";
+import Indicators from "@/components/Indicators";
+import News, { useNews } from "@/components/News";
+import Paper from "@/components/Paper";
+import { useEffect } from "react";
+import dynamic from"next/dynamic";import{useMemo,useState}from"react";import { useMarket } from "@/lib/market";import{analyze,summary}from"@/lib/analysis";
+const BtcChart=dynamic(()=>import("@/components/BtcChart"),{ssr:false});
+const frames:{label:string,type:string}[]=[{label:"1分",type:"1min"},{label:"5分",type:"5min"},{label:"15分",type:"15min"},{label:"30分",type:"30min"},{label:"1時間",type:"1hour"},{label:"4時間",type:"4hour"},{label:"日足",type:"1day"},{label:"週足",type:"1week"},{label:"月足",type:"1month"}];
+const yen=(v:number)=>new Intl.NumberFormat("ja-JP",{style:"currency",currency:"JPY",maximumFractionDigits:0}).format(v);const num=(v:number,d=2)=>Number.isFinite(v)?v.toFixed(d):"取得不可";
+export default function Home() {
+const [frame,setFrame] = useState("1hour");
+const { ticker, candles, status, error } = useMarket(frame);
+useEffect(() => {
+  if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+}, []);
+const research = useResearch();
+const news = useNews();
+const fear = news.sentiment && Date.now() - news.sentiment.time < 172800000 ? news.sentiment.score : null;
+const a=useMemo(()=>analyze(candles, research.data?.high ?? null, fear),[candles, research.data?.high, fear]);const change=ticker?((ticker.last-ticker.open)/ticker.open)*100:null;return <main className="shell" id="home"><header className="top"><div className="brand"><div className="logo">₿</div><div><h1>BTC AI Analyzer</h1><div className="muted">実データ・個人用分析ダッシュボード</div></div></div><span className={`status ${status==="リアルタイム接続"?"ok":""}`}>● {status}</span></header>{error&&<div className="error">{error}。取得できない値は表示していません。</div>}<section className="grid"><article className="card hero"><div className="muted">Bitcoin / 日本円</div>{ticker?<><div className="price">{yen(ticker.last)}</div><div className="row"><strong className={(change??0)>=0?"up":"down"}>{change!=null?`${change>=0?"+":""}${num(change)}%`:"取得不可"}</strong><span className="pill">24時間</span><span className="muted">更新 {new Date(ticker.timestamp).toLocaleTimeString("ja-JP")}</span></div></>:<div className="skeleton" style={{marginTop:18}}/>}</article><article className="card score"><div className="muted">底値スコア（確率ではありません）</div><div className="scoreRing" style={{"--score":a.bottom} as React.CSSProperties}><strong>{a.rsi == null ? "—" : a.bottom}</strong></div><div style={{textAlign:"center"}}>{a.rsi == null ? "データ不足" : a.bottom>=70?"強い底値候補":a.bottom>=50?"底値形成候補":a.bottom>=30?"監視段階":"底値兆候なし"}</div></article><article className="card metrics">{[["24時間高値",ticker?yen(ticker.high):"取得中"],["24時間安値",ticker?yen(ticker.low):"取得中"],["24時間出来高",ticker?`${num(ticker.vol,3)} BTC`:"取得中"],["RSI (14)",a.rsi!=null?num(a.rsi):"データ不足"],["SMA (20)",a.sma20?yen(a.sma20):"データ不足"],["反転確認スコア",`${a.reversal} / 100`]].map(x=><div className="metric" key={x[0]}><small>{x[0]}</small><strong>{x[1]}</strong></div>)}</article><article className="card chartCard" id="chart"><div className="tabs">{frames.map(f=><button key={f.type} className={frame===f.type?"active":""} onClick={()=>setFrame(f.type)}>{f.label}</button>)}</div>{candles.length?<BtcChart key={frame} data={candles}/>:<div className="skeleton chart"/>}</article><article className="card analysis" id="analysis"><h3>AI分析サマリー</h3><div className="fact"><strong>{a.market}</strong><div className="muted">ルールベース分析</div></div><p>{a.rsi == null ? "データ不足" : summary(a)}</p><div className="fact"><span className="muted">注意</span><p>投資助言ではありません。短期データのみの暫定分析です。日足の価格予測と過去の精度はバックテスト欄で確認できます。</p></div></article></section><Indicators data={a}/><Research {...research}/><News {...news}/><Paper price={ticker?.last} timestamp={ticker?.timestamp}/><nav className="nav">{["ホーム","チャート","AI分析","バックテスト","仮想投資"].map((x,i)=><button className={i===0?"active":""} key={x} onClick={()=>document.getElementById(["home","chart","analysis","research","paper"][i])?.scrollIntoView({block:"start"})}>{x}</button>)}</nav></main>}
