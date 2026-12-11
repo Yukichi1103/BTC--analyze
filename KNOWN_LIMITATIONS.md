@@ -7,6 +7,6 @@
 - 予測はBTC/JPY確定日足を起点とする日次モデルです。重複する長期予測の評価サンプルは独立ではありません。初回発行分の実績は期限経過後に追加されます。
 - RSS一覧はスナップショット、Fear & Greed Indexは外部公開APIを使います。定量的な米国政策・インフレ指標の統合は残作業です。
 - Discordは日次の価格・下落率通知の基盤です。Webhookでの実送信と全条件の監視は未検証・未完です。
-- iPhone SafariとScriptable実機、GitHub Pagesの公開先は未検証です。
+- GitHub Pagesの公開先はモバイル幅のEdgeで検証済みです。iPhone SafariとScriptableの実機確認は残っています。
 - WindowsのPythonエイリアスに代えて実体のCPython 3.12.10で仮想環境を作成し、FastAPIの起動を確認しました。
 - 実装・検証の詳細と日足の基準バックテストは DEVELOPMENT_CHECKLIST.md を参照してください。

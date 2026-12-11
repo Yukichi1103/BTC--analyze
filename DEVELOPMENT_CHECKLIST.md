@@ -8,7 +8,7 @@ README、既知の制限、ソースと当初の開発指示書に基づく進�
 - 7モデル・5期間の28日再学習ウォークフォワード比較を実行。90日の移動平均を除き、最低MAPEは価格据え置き。全期間の配信中心値に据え置きを採用。旧戦略の購入条件は+0.50%超、観測最大は+0.305%で816回中0件。
 - 強気に加え弱気ダイバージェンスを表示。日次Discordに24h急落・日足RSI・底値・反転条件を追加。同条件が解消してから再成立した時に通知。実Webhook送信は未確認。
 - GitHub Pages向けサブパスでビルドし、390pxのEdgeでマニフェスト、Service Workerのスコープ、オフライン時の案内を確認。Scriptableに確定日足スコアを追加。iPhone実機は未確認。
-- 対象リポジトリへのGitHub API照会は404、ブラウザは未ログイン。アップロード・Pages設定・公開URL確認は保留。GitHub Actionsはmainへのpush、手動実行、日次更新に対応。
+- GitHubの `Yukichi1103/BTC--analyze` に公開済み。GitHub Actionsのビルド・デプロイが成功し、公開URLでトップページ、分析JSON、ScriptableコードのHTTP 200と、モバイル幅でPWAのオフライン案内を確認。日次更新は毎日10:23（日本時間）。公開URLは https://yukichi1103.github.io/BTC--analyze/ 。
 
 ## 今回の更新
 
